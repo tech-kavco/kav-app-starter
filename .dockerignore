@@ -1,0 +1,39 @@
+# Dependencies (reinstalled in image)
+node_modules
+**/node_modules
+
+# Git and editor
+.git
+.gitignore
+.vscode
+.idea
+.claude
+.proposal
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# Build output (rebuilt in image)
+dist
+**/dist
+.vite
+**/.vite
+*.tsbuildinfo
+
+# Local uploads
+apps/api/var
+
+# Docs and CI (not needed at runtime)
+docs
+.github
+*.md
+
+# Test and dev tooling
+coverage
+.nyc_output
+
+# Docker meta (avoid recursive context bloat)
+Dockerfile*
+docker-compose*.yml

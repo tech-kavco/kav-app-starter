@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/public-sans-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/public-sans-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/public-sans-700.woff2') format('woff2');
+}
+
+/*
+ * Placeholder palette — rebrand here, in one place. Every color the app uses
+ * is a semantic token below; no component hard-codes a hex value, so swapping
+ * these variables for your own brand re-themes the whole UI.
+ *
+ * The roles each token plays, so a replacement keeps the UI legible:
+ *   ink/ink-soft/ink-faint  text, in descending emphasis
+ *   paper/surface/surface-2 page ground, cards, subtle fills
+ *   sand/sand-strong        borders and dividers
+ *   moss/moss-ink/moss-soft primary — sidebar ground, buttons, selected state
+ *   harbor/harbor-soft      focus rings, and the calm half of the priority
+ *                           scale in task/priority.tsx (keep it a cool hue,
+ *                           or that scale's calm/alarm contrast breaks)
+ *   rust/rust-soft          danger, urgent, overdue (keep it a warm alarm hue)
+ *   amber/amber-soft        warning
+ *
+ * Single (light) theme — there is no dark-mode toggle yet. Fonts above are
+ * self-hosted in apps/web/public/fonts; swap those files and the two
+ * --font-* tokens together.
+ */
+@theme {
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  --color-ink: #1a1a1a;
+  --color-ink-soft: #4d4d4d;
+  --color-ink-faint: #7a7a7a;
+  --color-paper: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef0f3;
+  --color-sand: #dce1ea;
+  --color-sand-strong: #c2c9d6;
+  --color-moss: #2c4a8f;
+  --color-moss-ink: #1a3378;
+  --color-moss-soft: #e5e9f5;
+  --color-harbor: #3060a0;
+  --color-harbor-soft: #eaf1fc;
+  --color-rust: #cc0030;
+  --color-rust-soft: #fbe0e6;
+  --color-amber: #a8681c;
+  --color-amber-soft: #f5e9d6;
+
+  --shadow-card: 0 1px 2px rgb(26 26 26 / 0.05), 0 8px 20px -12px rgb(26 26 26 / 0.18);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

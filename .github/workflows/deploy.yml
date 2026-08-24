@@ -1,0 +1,48 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: migrate
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+    steps:
+      # A repo freshly generated from the starter has no production database
+      # yet. Skip rather than fail every push to main until PRODUCTION_DATABASE_URL
+      # is configured — a red X on every commit trains people to ignore CI.
+      - name: Check for a configured production database
+        id: guard
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::PRODUCTION_DATABASE_URL is not set for the 'production' environment — skipping migrations."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.guard.outputs.configured == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        if: steps.guard.outputs.configured == 'true'
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        if: steps.guard.outputs.configured == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Run migrations against production
+        if: steps.guard.outputs.configured == 'true'
+        run: bun run db:migrate

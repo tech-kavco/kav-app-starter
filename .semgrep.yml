@@ -1,0 +1,100 @@
+# Custom invariant rules on top of the generic rulesets in ci.yml
+# (p/typescript, p/javascript, p/secrets, p/owasp-top-ten).
+#
+# These encode the AGENTS.md rules that are cheap to check mechanically —
+# deterministic guardrails catch drift before merge, instead of relying on
+# review to remember. See docs/Harness.md for the full posture.
+
+rules:
+  - id: pii-inline-db-select-in-service
+    message: >
+      db.select() in a *.service.ts file bypasses the PII repo-layer boundary.
+      Route reads through a named method in <module>.repo.ts instead (see
+      AGENTS.md > PII access) — inline queries in the service layer are
+      ungreppable and break the future column-encryption boundary.
+    severity: ERROR
+    languages:
+      - typescript
+    paths:
+      include:
+        - "**/apps/api/src/**/*.service.ts"
+      exclude:
+        - "**/*.test.ts"
+    patterns:
+      - pattern: db.select(...)
+
+  - id: pii-inline-db-select-in-routes
+    message: >
+      db.select() in a *.routes.ts file bypasses the PII repo-layer boundary.
+      Delegate data access to the service/repo layers instead (see AGENTS.md
+      > PII access).
+    severity: ERROR
+    languages:
+      - typescript
+    paths:
+      include:
+        - "**/apps/api/src/**/*.routes.ts"
+      exclude:
+        - "**/*.test.ts"
+    patterns:
+      - pattern: db.select(...)
+
+  - id: audit-emit-outside-service-layer
+    message: >
+      recordAudit()/recordAuditBulk() called outside a *.service.ts file.
+      Audit emission belongs in the service layer, right after the write it
+      documents succeeds — never in repo (pure queries) or routes (see
+      AGENTS.md > Audit trail).
+    severity: ERROR
+    languages:
+      - typescript
+    paths:
+      include:
+        - "**/apps/api/src/**/*.ts"
+      exclude:
+        - "**/apps/api/src/**/*.service.ts"
+        - "**/apps/api/src/lib/audit.ts"
+        - "**/apps/api/src/lib/auth-audit.ts"
+        - "**/*.test.ts"
+    patterns:
+      - pattern-either:
+          - pattern: recordAudit(...)
+          - pattern: recordAuditBulk(...)
+
+  - id: no-db-access-in-mcp-tools
+    message: >
+      Database access in a *.mcp.ts file. MCP tool handlers are a transport,
+      like routes — delegate to the module's service layer instead of
+      touching db/repo directly (see AGENTS.md > Module pattern).
+    severity: ERROR
+    languages:
+      - typescript
+    paths:
+      include:
+        - "**/apps/api/src/**/*.mcp.ts"
+      exclude:
+        - "**/*.test.ts"
+    patterns:
+      - pattern-either:
+          - pattern: db.select(...)
+          - pattern: db.insert(...)
+          - pattern: db.update(...)
+          - pattern: db.delete(...)
+
+  - id: audit-event-immutable
+    message: >
+      audit_event is append-only (DB trigger audit_event_block_modify +
+      REVOKE UPDATE/DELETE). Never update or delete audit rows — append a
+      compensating event instead (see AGENTS.md > Audit trail).
+    severity: ERROR
+    languages:
+      - typescript
+    paths:
+      include:
+        - "**/apps/api/src/**/*.ts"
+      exclude:
+        - "**/*.test.ts"
+    patterns:
+      - pattern-either:
+          - pattern: db.update(auditEvent)
+          - pattern: db.delete(auditEvent)

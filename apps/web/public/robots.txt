@@ -1,0 +1,3 @@
+# Internal app — not for search engine indexing.
+User-agent: *
+Disallow: /

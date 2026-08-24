@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "rootDir": "../..",
+    "types": ["bun"],
+    "paths": {
+      "@app/shared": ["../../packages/shared/src/index.ts"],
+      "@app/shared/*": ["../../packages/shared/src/*"]
+    }
+  },
+  "include": ["src/**/*"]
+}

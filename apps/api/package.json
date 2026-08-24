@@ -1,0 +1,47 @@
+{
+  "name": "@app/api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "src/app.ts",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "bun --env-file=../../.env --watch src/index.ts",
+    "start": "bun --env-file=../../.env src/index.ts",
+    "start:docker": "bun run src/index.ts",
+    "build": "bun build src/index.ts --target=bun --outdir=dist",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src",
+    "test:integration": "NODE_ENV=test bun --env-file=../../.env test test/integration",
+    "test:integration:setup": "bun --env-file=../../.env run ../../scripts/dev-db.ts && NODE_ENV=test bun --env-file=../../.env run src/db/migrate.ts",
+    "db:generate": "bun --env-file=../../.env run drizzle-kit generate",
+    "db:migrate": "bun --env-file=../../.env run src/db/migrate.ts",
+    "db:push": "bun --env-file=../../.env run drizzle-kit push",
+    "db:studio": "bun --env-file=../../.env run drizzle-kit studio",
+    "dev:create-user": "bun --env-file=../../.env run src/scripts/create-user.ts",
+    "mcp:create-token": "bun --env-file=../../.env run src/scripts/create-mcp-token.ts"
+  },
+  "dependencies": {
+    "@app/core-audit": "workspace:*",
+    "@app/core-authz": "workspace:*",
+    "@app/core-http": "workspace:*",
+    "@app/core-obs": "workspace:*",
+    "@app/core-storage": "workspace:*",
+    "@app/shared": "workspace:*",
+    "@hono/mcp": "^0.3.1",
+    "@hono/zod-validator": "^0.9.0",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "better-auth": "^1.6.13",
+    "drizzle-orm": "^0.45.2",
+    "hono": "^4.6.0",
+    "postgres": "^3.4.9",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "drizzle-kit": "^0.31.10",
+    "typescript": "^7.0.2"
+  }
+}

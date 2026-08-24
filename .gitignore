@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+build/
+.vite/
+.turbo/
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Claude Code — commands/agents/settings.json are the shared harness and stay
+# tracked. Only local-only overrides and worktrees are ignored.
+.claude/settings.local.json
+.claude/worktrees/
+
+# Scratch / proposal notes (local-only)
+.proposal
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Local file storage (uploaded attachments — never commit user uploads)
+apps/api/var/

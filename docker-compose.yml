@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:17
+    # Deliberately no `container_name`: a fixed name is global to the Docker
+    # daemon, so two projects generated from this starter would collide.
+    # Letting compose derive it from the directory keeps them independent —
+    # scripts/dev-db.ts resolves the container via `docker compose ps -q`.
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      # 5433, not 5432, so this can't collide with a natively-installed
+      # Postgres. Override POSTGRES_PORT in .env if another project already
+      # took it — keep the port in DATABASE_URL/TEST_DATABASE_URL in sync.
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - app-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  app-postgres-data:
